@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+import { COMPANY } from '@/data/company';
+import { withBase } from '@/utils/paths';
+import { buildWhatsAppUrl } from '@/utils/whatsapp';
+---
+
+<div
+  class="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-border shadow-[0_-4px_16px_rgba(16,36,58,0.08)]"
+  role="region"
+  aria-label="Quick contact actions"
+>
+  <div class="grid grid-cols-3 divide-x divide-border">
+    <a
+      href={COMPANY.contact.phoneHref}
+      class="flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-semibold text-navy hover:bg-canvas active:bg-canvas"
+    >
+      <Icon name="phone" class="w-4 h-4 text-navy" />
+      <span>Call Now</span>
+    </a>
+    <a
+      href={buildWhatsAppUrl({ sourcePage: 'Mobile Quick Bar' })}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-semibold text-[#15803D] hover:bg-emerald-50 active:bg-emerald-50"
+    >
+      <Icon name="message-circle" class="w-4 h-4 text-[#15803D]" />
+      <span>WhatsApp</span>
+    </a>
+    <a
+      href={withBase('/request-quote')}
+      class="flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-semibold bg-accent text-white hover:bg-accent-hover"
+    >
+      <Icon name="file-text" class="w-4 h-4 text-white" />
+      <span>Get Quote</span>
+    </a>
+  </div>
+</div>

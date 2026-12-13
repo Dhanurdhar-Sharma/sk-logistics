@@ -1,0 +1,425 @@
+---
+import { Image } from 'astro:assets';
+import MainLayout from '@/layouts/MainLayout.astro';
+import Hero from '@/components/Hero.astro';
+import Icon from '@/components/Icon.astro';
+import VehicleCard from '@/components/VehicleCard.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import { COMPANY } from '@/data/company';
+import { CATEGORIES } from '@/data/categories';
+import { getFeaturedVehicles } from '@/data/vehicles';
+import { LOCATIONS } from '@/data/locations';
+import { MEDIA_MAP } from '@/utils/media';
+import { withBase } from '@/utils/paths';
+
+const homeCategories = CATEGORIES.filter((c) => c.showOnHome);
+const featuredVehicles = getFeaturedVehicles().slice(0, 6);
+
+const seo = {
+  title: `${COMPANY.name} | Commercial Trucks, Tempos & Cargo Transport in India`,
+  description:
+    'Find the right commercial vehicle for your cargo across India. Compare mini trucks, pickups, tempos, 14–32 ft trucks, closed containers, heavy trucks, and trailers.',
+  canonicalPath: '/',
+  ogImage: '/favicon.svg',
+};
+
+const whyIconMap = {
+  truck: 'truck',
+  users: 'users',
+  'badge-indian-rupee': 'indian-rupee',
+  layers: 'layers',
+  clock: 'clock',
+  headphones: 'headphones',
+} as const;
+
+const industryIconMap = {
+  factory: 'factory',
+  'shopping-bag': 'shopping-bag',
+  package: 'package',
+  'hard-hat': 'hard-hat',
+  wheat: 'wheat',
+  boxes: 'boxes',
+} as const;
+---
+
+<MainLayout seo={seo}>
+  <!-- B & C: Hero Section + Smart Vehicle Finder -->
+  <Hero />
+
+  <!-- D: Vehicle Categories -->
+  <section class="py-16 lg:py-20 bg-canvas" aria-labelledby="categories-heading">
+    <div class="container-page">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-accent">Fleet Categories</span>
+          <h2 id="categories-heading" class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy">
+            Commercial Vehicles Sized for Every Load
+          </h2>
+          <p class="mt-2 text-sm sm:text-base text-muted">
+            From 750 kg urban mini trucks to 40-feet heavy trailers, select a category to inspect
+            payload capacities, internal deck lengths, and body builds.
+          </p>
+        </div>
+        <a
+          href={withBase('/vehicles')}
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-accent transition-colors shrink-0"
+        >
+          <span>View Full Catalog</span>
+          <Icon name="arrow-right" class="w-4 h-4" />
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {homeCategories.map((cat) => (
+          <article class="card-surface overflow-hidden flex flex-col group">
+            <a href={withBase(`/vehicles/${cat.slug}`)} class="relative aspect-[4/3] overflow-hidden bg-slate-100 block">
+              <Image
+                src={MEDIA_MAP[cat.imageKey]}
+                alt={cat.imageAlt}
+                width={640}
+                height={480}
+                format="webp"
+                quality={82}
+                loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <span class="absolute bottom-3 left-3 rounded-lg bg-navy/90 backdrop-blur-xs px-3 py-1 text-xs font-semibold text-white">
+                {cat.capacityRange}
+              </span>
+            </a>
+
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-navy">
+                  <a href={withBase(`/vehicles/${cat.slug}`)} class="hover:text-accent transition-colors">
+                    {cat.name}
+                  </a>
+                </h3>
+                <span class="text-xs font-medium text-muted shrink-0">{cat.typicalLengthRange}</span>
+              </div>
+
+              <p class="mt-2 text-sm text-muted leading-relaxed flex-1">
+                {cat.description}
+              </p>
+
+              <div class="mt-4 pt-3 border-t border-border/70">
+                <a
+                  href={withBase(`/vehicles/${cat.slug}`)}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover transition-colors"
+                >
+                  <span>Explore Category</span>
+                  <Icon name="arrow-right" class="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- E: Why Choose Us -->
+  <section class="py-16 lg:py-20 bg-white border-y border-border" aria-labelledby="why-heading">
+    <div class="container-page">
+      <div class="max-w-2xl mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-accent">Operational Standards</span>
+        <h2 id="why-heading" class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy">
+          Why Businesses Choose {COMPANY.shortName}
+        </h2>
+        <p class="mt-2 text-sm sm:text-base text-muted">
+          Focused on accurate vehicle-to-cargo matching, responsive quotations, and dependable road
+          freight coordination.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {COMPANY.whyChooseUs.map((item) => (
+          <div class="rounded-2xl bg-canvas border border-border/80 p-6 space-y-3">
+            <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-navy text-accent">
+              <Icon name={whyIconMap[item.icon]} class="w-5 h-5" />
+            </div>
+            <h3 class="text-base font-bold text-navy">{item.title}</h3>
+            <p class="text-sm text-muted leading-relaxed">{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- F: How It Works -->
+  <section class="py-16 lg:py-20 bg-navy text-white" aria-labelledby="how-heading">
+    <div class="container-page">
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-accent">Booking Workflow</span>
+        <h2 id="how-heading" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">
+          How It Works in Three Simple Steps
+        </h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-300">
+          Get a vehicle recommendation and transparent quotation without complicated portals.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="rounded-2xl bg-white/6 border border-white/12 p-6 space-y-3">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white font-bold text-sm">
+            01
+          </span>
+          <h3 class="text-lg font-bold text-white">Select your vehicle</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Browse our catalog by payload capacity, deck length, and open vs. closed container body,
+            or compare up to three vehicles side-by-side.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white/6 border border-white/12 p-6 space-y-3">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white font-bold text-sm">
+            02
+          </span>
+          <h3 class="text-lg font-bold text-white">Submit transportation requirements</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Share your pickup city, delivery destination, cargo type, and approximate weight via
+            our enquiry form or WhatsApp.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white/6 border border-white/12 p-6 space-y-3">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white font-bold text-sm">
+            03
+          </span>
+          <h3 class="text-lg font-bold text-white">Receive a quotation</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Our coordination desk reviews lane availability and shares a clear quotation along with
+            dispatch timing options.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- G: Featured Vehicles -->
+  <section class="py-16 lg:py-20 bg-canvas" aria-labelledby="featured-heading">
+    <div class="container-page">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-accent">Popular Fleet Options</span>
+          <h2 id="featured-heading" class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy">
+            Featured Commercial Vehicles
+          </h2>
+          <p class="mt-2 text-sm sm:text-base text-muted">
+            Frequently requested trucks, pickups, and containers for local and inter-state Indian
+            freight corridors.
+          </p>
+        </div>
+        <a
+          href={withBase('/vehicles')}
+          class="inline-flex items-center gap-1.5 rounded-xl bg-navy hover:bg-navy-light px-4 py-2.5 text-sm font-semibold text-white transition-colors shrink-0"
+        >
+          <span>Compare All Vehicles</span>
+          <Icon name="arrow-right" class="w-4 h-4" />
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {featuredVehicles.map((vehicle) => (
+          <VehicleCard vehicle={vehicle} sourcePage="Homepage Featured Vehicles" />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- H: Service Coverage -->
+  <section class="py-16 lg:py-20 bg-white border-y border-border" aria-labelledby="coverage-heading">
+    <div class="container-page">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-5 space-y-5">
+          <span class="text-xs font-bold uppercase tracking-widest text-accent">National Freight Network</span>
+          <h2 id="coverage-heading" class="text-2xl sm:text-3xl font-extrabold text-navy">
+            Service Coverage Across Key Indian Industrial Hubs
+          </h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Operating across major manufacturing clusters, warehousing parks, and port corridors
+            with regional and Pan-India vehicle placement.
+          </p>
+
+          <!-- Clean Schematic Corridor Map Card -->
+          <div class="rounded-2xl bg-canvas border border-border p-5 space-y-4">
+            <div class="flex items-center justify-between text-xs font-semibold text-navy">
+              <span>Major Operating Corridors</span>
+              <span class="text-accent">West • North • South • East • Central</span>
+            </div>
+            <svg viewBox="0 0 400 280" class="w-full h-auto" role="img" aria-label="Schematic network of Indian logistics hubs across North, West, Central, South, and East corridors">
+              <rect width="400" height="280" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+              <!-- Corridor Lines -->
+              <g stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4">
+                <line x1="175" y1="55" x2="105" y2="120" />
+                <line x1="175" y1="55" x2="310" y2="125" />
+                <line x1="175" y1="55" x2="185" y2="135" />
+                <line x1="105" y1="120" x2="100" y2="175" />
+                <line x1="100" y1="175" x2="185" y2="135" />
+                <line x1="100" y1="175" x2="175" y2="215" />
+                <line x1="175" y1="215" x2="225" y2="235" />
+                <line x1="185" y1="135" x2="195" y2="190" />
+                <line x1="195" y1="190" x2="225" y2="235" />
+                <line x1="195" y1="190" x2="310" y2="125" />
+              </g>
+              <!-- Hub Nodes -->
+              {[
+                { x: 175, y: 55, label: 'Delhi NCR' },
+                { x: 145, y: 85, label: 'Jaipur' },
+                { x: 105, y: 120, label: 'Ahmedabad' },
+                { x: 185, y: 135, label: 'Indore' },
+                { x: 100, y: 175, label: 'Mumbai / Pune' },
+                { x: 310, y: 125, label: 'Kolkata' },
+                { x: 195, y: 190, label: 'Hyderabad' },
+                { x: 175, y: 225, label: 'Bengaluru' },
+                { x: 235, y: 235, label: 'Chennai' },
+              ].map((hub) => (
+                <g>
+                  <circle cx={hub.x} cy={hub.y} r="6" fill="#F47B35" stroke="#10243A" stroke-width="2" />
+                  <text x={hub.x + 10} y={hub.y + 4} font-size="11" font-weight="600" fill="#10243A" font-family="Inter, sans-serif">
+                    {hub.label}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </div>
+
+          <a
+            href={withBase('/locations')}
+            class="inline-flex items-center gap-2 rounded-xl bg-navy hover:bg-navy-light px-5 py-3 text-sm font-semibold text-white transition-colors"
+          >
+            <span>Explore All Service Locations</span>
+            <Icon name="arrow-right" class="w-4 h-4" />
+          </a>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {LOCATIONS.slice(0, 8).map((loc) => (
+            <a
+              href={withBase(`/locations/${loc.slug}`)}
+              class="card-surface p-4 flex items-start gap-3 group"
+            >
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent group-hover:bg-accent group-hover:text-white transition-colors">
+                <Icon name="map-pin" class="w-4 h-4" />
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-navy group-hover:text-accent transition-colors">
+                  {loc.city}
+                </h3>
+                <p class="text-xs text-muted">{loc.state} • {loc.hubType}</p>
+                <p class="mt-1.5 text-xs text-ink/80 truncate">
+                  {loc.keyCorridors[0]}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- I: Industries Served -->
+  <section class="py-16 lg:py-20 bg-canvas" aria-labelledby="industries-heading">
+    <div class="container-page">
+      <div class="max-w-2xl mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-accent">Industry Solutions</span>
+        <h2 id="industries-heading" class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy">
+          Industries Served
+        </h2>
+        <p class="mt-2 text-sm sm:text-base text-muted">
+          Dedicated commercial fleet options aligned to industry-specific packaging, loading, and
+          compliance needs.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {COMPANY.industriesServed.map((ind) => (
+          <div class="card-surface p-6 flex flex-col space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/12 text-accent">
+                <Icon name={industryIconMap[ind.icon]} class="w-5 h-5" />
+              </span>
+              <h3 class="text-base font-bold text-navy">{ind.name}</h3>
+            </div>
+            <p class="text-sm text-muted leading-relaxed flex-1">{ind.description}</p>
+            <p class="text-xs font-medium text-navy pt-2 border-t border-border/70">
+              Typical Fleet: <span class="text-muted font-normal">{ind.typicalVehicles}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- J: Testimonials -->
+  <section class="py-16 lg:py-20 bg-white border-t border-border" aria-labelledby="testimonials-heading">
+    <div class="container-page">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-accent">Client Feedback</span>
+          <h2 id="testimonials-heading" class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy">
+            Customer Reviews
+          </h2>
+          <p class="mt-2 text-sm text-muted">
+            Verified customer review slots configured in <code class="text-xs bg-canvas px-1.5 py-0.5 rounded">src/data/company.ts</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {COMPANY.testimonials.map((t) => (
+          <blockquote class="rounded-2xl bg-canvas border border-border p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              {t.isPlaceholder && (
+                <span class="inline-flex items-center gap-1 rounded-md bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[11px] font-semibold">
+                  <Icon name="info" class="w-3 h-3" /> Placeholder Review Slot
+                </span>
+              )}
+              <p class="text-sm text-ink leading-relaxed">“{t.quote}”</p>
+            </div>
+            <footer class="pt-3 border-t border-border/70">
+              <p class="text-sm font-bold text-navy">{t.authorName}</p>
+              <p class="text-xs text-muted">{t.companyAndRole}</p>
+              <p class="text-xs text-accent font-medium mt-1">
+                {t.city}{t.vehicleUsed ? ` • ${t.vehicleUsed}` : ''}
+              </p>
+            </footer>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- K: Final CTA -->
+  <section class="py-16 lg:py-20 bg-navy text-white" aria-labelledby="final-cta-heading">
+    <div class="container-page">
+      <div class="rounded-3xl bg-gradient-to-br from-navy-light to-navy-dark border border-white/15 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="max-w-xl space-y-3">
+          <h2 id="final-cta-heading" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white">
+            Have Goods to Move? Let's Get Them Moving.
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Share your pickup city, destination, and approximate cargo weight for a prompt fleet
+            recommendation and trip quotation.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3.5 shrink-0">
+          <a
+            href={withBase('/request-quote')}
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition-colors"
+          >
+            <span>Get a Quote</span>
+            <Icon name="arrow-right" class="w-4 h-4" />
+          </a>
+          <WhatsAppButton
+            label="WhatsApp Us"
+            variant="solid"
+            enquiry={{ sourcePage: 'Homepage Final CTA' }}
+            class="px-6 py-3.5 rounded-xl"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+</MainLayout>

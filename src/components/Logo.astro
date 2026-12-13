@@ -1,0 +1,72 @@
+---
+import { COMPANY } from '@/data/company';
+
+interface Props {
+  variant?: 'light' | 'dark';
+  showTagline?: boolean;
+}
+
+const { variant = 'light', showTagline = true } = Astro.props;
+const isDark = variant === 'dark';
+---
+
+<div class="inline-flex items-center gap-3 shrink-0">
+  <!-- Custom Vector Recreation of SK Logistics (SkL) Oval Emblem -->
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 92 46"
+    class="h-10 w-auto shrink-0 drop-shadow-xs"
+    role="img"
+    aria-label="SK Logistics SkL Logo"
+  >
+    <ellipse
+      cx="46"
+      cy="23"
+      rx="44"
+      ry="21"
+      fill={isDark ? '#193554' : '#10243A'}
+      stroke={isDark ? '#F47B35' : '#F47B35'}
+      stroke-width="2"
+    />
+    <ellipse
+      cx="46"
+      cy="23"
+      rx="40"
+      ry="17.5"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-opacity="0.22"
+      stroke-width="1"
+    />
+    <text
+      x="46"
+      y="31"
+      text-anchor="middle"
+      fill="#FFFFFF"
+      font-family="Manrope, Inter, Arial, sans-serif"
+      font-weight="800"
+      letter-spacing="-0.5"
+    >
+      <tspan font-size="25">S</tspan><tspan font-size="21" dx="-0.5">k</tspan><tspan font-size="25" dx="-0.5">L</tspan>
+    </text>
+  </svg>
+
+  <div class="flex flex-col">
+    <span
+      class={`font-display text-base sm:text-lg font-extrabold tracking-tight leading-tight ${
+        isDark ? 'text-white' : 'text-navy'
+      }`}
+    >
+      {COMPANY.name}
+    </span>
+    {showTagline && (
+      <span
+        class={`text-[11px] font-medium leading-none hidden sm:block mt-0.5 ${
+          isDark ? 'text-slate-400' : 'text-muted'
+        }`}
+      >
+        Jaipur • All Over India Freight
+      </span>
+    )}
+  </div>
+</div>

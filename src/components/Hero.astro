@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { VehicleSearch } from './VehicleSearch';
+import { MEDIA_MAP } from '@/utils/media';
+import { withBase } from '@/utils/paths';
+
+const heroImg = MEDIA_MAP['hero-highway'];
+---
+
+<section class="relative bg-navy-dark overflow-hidden">
+  <!-- Background Highway Commercial Truck Photography -->
+  <div class="absolute inset-0">
+    <Image
+      src={heroImg}
+      alt="Commercial cargo truck transporting freight on an Indian expressway at golden hour"
+      width={1600}
+      height={900}
+      format="webp"
+      quality={84}
+      loading="eager"
+      fetchpriority="high"
+      class="w-full h-full object-cover object-center opacity-45"
+    />
+    <div
+      class="absolute inset-0 bg-gradient-to-b from-navy-dark/80 via-navy/75 to-navy-dark/95"
+    ></div>
+  </div>
+
+  <div class="relative container-page pt-12 pb-14 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
+    <div class="max-w-3xl space-y-5">
+      <div
+        class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-xs px-3.5 py-1.5 text-xs font-semibold text-slate-200"
+      >
+        <span class="h-2 w-2 rounded-full bg-accent"></span>
+        <span>Pan-India Commercial Fleet & Road Freight Catalog</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] tracking-tight">
+        The Right Truck. Every Load. Every Destination.
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+        Reliable transportation solutions for businesses of every size. Explore our fleet of trucks
+        and tempos and find the right vehicle for your cargo.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3.5 pt-2">
+        <a
+          href={withBase('/vehicles')}
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition-colors"
+        >
+          <span>Explore Vehicles</span>
+          <Icon name="arrow-right" class="w-4 h-4" />
+        </a>
+        <a
+          href={withBase('/request-quote')}
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 backdrop-blur-xs px-6 py-3.5 text-sm font-semibold text-white transition-colors"
+        >
+          <span>Request a Quote</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Section 5.C: Smart Vehicle Finder -->
+    <div class="mt-10 lg:mt-12">
+      <VehicleSearch client:load />
+    </div>
+  </div>
+</section>

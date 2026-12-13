@@ -1,0 +1,29 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import { AdminDashboard } from '@/components/AdminDashboard';
+import { COMPANY } from '@/data/company';
+
+const seo = {
+  title: `Admin Enquiries Panel | ${COMPANY.shortName}`,
+  description: 'Authenticated dispatch admin panel for managing commercial vehicle quote requests.',
+  canonicalPath: '/admin',
+  noindex: true,
+};
+---
+
+<MainLayout seo={seo}>
+  <section class="bg-navy text-white py-8 lg:py-10">
+    <div class="container-page">
+      <p class="text-xs font-bold uppercase tracking-widest text-accent">Internal Operations</p>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+        Dispatch Admin & Quote Enquiries
+      </h1>
+    </div>
+  </section>
+
+  <section class="py-8 lg:py-12">
+    <div class="container-page">
+      <AdminDashboard client:load />
+    </div>
+  </section>
+</MainLayout>

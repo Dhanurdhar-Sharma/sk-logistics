@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import { COMPANY } from '@/data/company';
+import { MEDIA_MAP } from '@/utils/media';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import { withBase } from '@/utils/paths';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'About Us' },
+];
+
+const seo = {
+  title: `About ${COMPANY.name} | Commercial Freight & Fleet Operations`,
+  description: `Learn about ${COMPANY.name}—our commercial vehicle catalog approach, operational standards, and Pan-India goods transportation coordination.`,
+  canonicalPath: '/about',
+};
+---
+
+<MainLayout seo={seo} schemas={[buildBreadcrumbSchema(Astro.site, breadcrumbs)]}>
+  <section class="bg-navy text-white py-12 lg:py-16">
+    <div class="container-page space-y-5">
+      <Breadcrumbs items={breadcrumbs} dark />
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-white">
+            About {COMPANY.name}
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+            We help Indian businesses move commercial cargo reliably by matching every shipment to
+            the right vehicle size—from 750 kg mini trucks and tempos to 32-feet closed containers
+            and 40-feet heavy trailers.
+          </p>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl overflow-hidden border border-white/15 aspect-[4/3] shadow-xl">
+            <Image
+              src={MEDIA_MAP['fleet-hub']}
+              alt="Modern Indian commercial logistics hub with fleet vehicles ready for dispatch"
+              width={800}
+              height={600}
+              format="webp"
+              quality={84}
+              loading="eager"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="container-page grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="rounded-2xl bg-white border border-border p-6 sm:p-8 space-y-4">
+          <h2 class="text-2xl font-bold text-navy">Our Approach to Commercial Road Freight</h2>
+          <p class="text-sm sm:text-base text-ink/90 leading-relaxed">
+            Commercial cargo delays and avoidable freight costs often start with choosing the wrong
+            truck size or body configuration. Our platform publishes clear nominal specifications—payload
+            capacities, loading lengths, widths, and open vs. container options—so procurement and
+            dispatch teams can evaluate vehicles before requesting a quote.
+          </p>
+          <p class="text-sm sm:text-base text-ink/90 leading-relaxed">
+            Whether your requirement is an intra-city retail delivery in a mini truck or an
+            inter-state Full Truck Load (FTL) run in a 32-feet MXL container, our coordination desk
+            reviews lane conditions, loading constraints, and cargo weight to confirm the right fit.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {COMPANY.whyChooseUs.map((item) => (
+            <div class="rounded-2xl bg-white border border-border p-5 space-y-2">
+              <h3 class="text-base font-bold text-navy">{item.title}</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <aside class="lg:col-span-5 space-y-6">
+        <div class="rounded-2xl bg-white border border-border p-6 space-y-4">
+          <h2 class="text-lg font-bold text-navy">Company Profile & Registration</h2>
+          {COMPANY.isPlaceholderProfile && (
+            <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3 leading-relaxed">
+              {COMPANY.legalNote}
+            </p>
+          )}
+          <dl class="space-y-3 text-sm">
+            <div>
+              <dt class="text-xs font-semibold uppercase text-muted">Registered Name</dt>
+              <dd class="font-semibold text-navy">{COMPANY.name}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold uppercase text-muted">Head Office / Hub Address</dt>
+              <dd class="text-ink">
+                {COMPANY.address.line1}, {COMPANY.address.line2}, {COMPANY.address.city},{' '}
+                {COMPANY.address.state}{COMPANY.address.pincode ? ` – ${COMPANY.address.pincode}` : ''}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold uppercase text-muted">GSTIN</dt>
+              <dd class="font-mono text-xs text-ink">{COMPANY.registration.gstin}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold uppercase text-muted">PAN No.</dt>
+              <dd class="font-mono text-xs text-ink">{COMPANY.registration.pan}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold uppercase text-muted">Dispatch Hours</dt>
+              <dd class="text-ink">{COMPANY.contact.dispatchHours}</dd>
+            </div>
+          </dl>
+
+          <div class="pt-3 border-t border-border flex flex-wrap gap-3">
+            <a
+              href={withBase('/request-quote')}
+              class="inline-flex items-center gap-1.5 rounded-xl bg-accent hover:bg-accent-hover px-4 py-2.5 text-sm font-semibold text-white transition-colors"
+            >
+              Request a Quote <Icon name="arrow-right" class="w-4 h-4" />
+            </a>
+            <WhatsAppButton label="WhatsApp Desk" enquiry={{ sourcePage: 'About Us' }} class="rounded-xl" />
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</MainLayout>

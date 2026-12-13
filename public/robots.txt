@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+# Update with your production domain / GitHub Pages URL sitemap when deployed
+Sitemap: /sitemap-index.xml

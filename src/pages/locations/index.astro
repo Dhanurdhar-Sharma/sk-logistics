@@ -1,0 +1,118 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import { COMPANY } from '@/data/company';
+import { LOCATIONS } from '@/data/locations';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import { withBase } from '@/utils/paths';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Service Locations' },
+];
+
+const regions = ['West', 'North', 'South', 'East', 'Central'] as const;
+
+const seo = {
+  title: `Service Locations Across India | Trucks & Tempos | ${COMPANY.shortName}`,
+  description:
+    'Explore commercial truck and tempo pickup hubs across Mumbai, Pune, Delhi NCR, Ahmedabad, Bengaluru, Chennai, Hyderabad, Kolkata, Jaipur, and Indore.',
+  canonicalPath: '/locations',
+};
+---
+
+<MainLayout seo={seo} schemas={[buildBreadcrumbSchema(Astro.site, breadcrumbs)]}>
+  <section class="bg-navy text-white py-12 lg:py-16">
+    <div class="container-page space-y-5">
+      <Breadcrumbs items={breadcrumbs} dark />
+      <div class="max-w-3xl space-y-3">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white">
+          Service Locations Across India
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Operating across major industrial estates, warehousing corridors, and port gateways.
+          Select a city hub to inspect local industrial zones, fleet availability, and trunk routes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="container-page space-y-12">
+      {regions.map((region) => {
+        const regionLocations = LOCATIONS.filter((l) => l.region === region);
+        if (regionLocations.length === 0) return null;
+        return (
+          <div class="space-y-5">
+            <div class="flex items-center gap-3 border-b border-border pb-3">
+              <h2 class="text-xl font-bold text-navy">{region} India Hubs</h2>
+              <span class="rounded-full bg-canvas border border-border px-2.5 py-0.5 text-xs font-semibold text-muted">
+                {regionLocations.length} hub{regionLocations.length > 1 ? 's' : ''}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {regionLocations.map((loc) => (
+                <article class="card-surface p-6 flex flex-col space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="text-xs font-semibold text-accent">{loc.state}</span>
+                      <h3 class="text-lg font-bold text-navy mt-0.5">
+                        <a href={withBase(`/locations/${loc.slug}`)} class="hover:text-accent transition-colors">
+                          {loc.city}
+                        </a>
+                      </h3>
+                      <p class="text-xs text-muted">{loc.hubType}</p>
+                    </div>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-canvas text-navy">
+                      <Icon name="map-pin" class="w-4 h-4 text-accent" />
+                    </span>
+                  </div>
+
+                  <p class="text-sm text-muted leading-relaxed flex-1">{loc.summary}</p>
+
+                  <div class="space-y-2 pt-2 border-t border-border/70">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                      Key Corridors
+                    </p>
+                    <p class="text-xs text-ink font-medium">{loc.keyCorridors.slice(0, 2).join(' • ')}</p>
+                  </div>
+
+                  <a
+                    href={withBase(`/locations/${loc.slug}`)}
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover"
+                  >
+                    View Hub Details <Icon name="arrow-right" class="w-4 h-4" />
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="py-12 bg-white border-t border-border">
+    <div class="container-page flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <h2 class="text-xl font-bold text-navy">Moving Goods Outside Listed Hubs?</h2>
+        <p class="text-sm text-muted mt-1">
+          Inter-state deliveries cover industrial and commercial destinations across India. Confirm
+          lane placement with our dispatch team.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href={withBase('/request-quote')}
+          class="rounded-xl bg-accent hover:bg-accent-hover px-5 py-3 text-sm font-semibold text-white transition-colors"
+        >
+          Check Route Availability
+        </a>
+        <WhatsAppButton label="WhatsApp Route Check" enquiry={{ sourcePage: 'Locations Directory' }} class="rounded-xl" />
+      </div>
+    </div>
+  </section>
+</MainLayout>

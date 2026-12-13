@@ -1,0 +1,110 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import { EnquiryForm } from '@/components/EnquiryForm';
+import { COMPANY } from '@/data/company';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Contact Us' },
+];
+
+const seo = {
+  title: `Contact Dispatch & Support | ${COMPANY.shortName}`,
+  description: `Contact ${COMPANY.name} via phone, WhatsApp, or our online enquiry form for commercial truck and tempo bookings across India.`,
+  canonicalPath: '/contact',
+};
+---
+
+<MainLayout seo={seo} schemas={[buildBreadcrumbSchema(Astro.site, breadcrumbs)]}>
+  <section class="bg-navy text-white py-12 lg:py-16">
+    <div class="container-page space-y-4">
+      <Breadcrumbs items={breadcrumbs} dark />
+      <div class="max-w-2xl space-y-2">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white">Contact Us</h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Reach our fleet coordination team directly by phone, WhatsApp, email, or the enquiry
+          form below.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="container-page grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-5">
+        <div class="rounded-2xl bg-white border border-border p-6 space-y-5">
+          <h2 class="text-xl font-bold text-navy">Direct Contact Channels</h2>
+
+          <div class="space-y-4 text-sm">
+            <div class="flex items-start gap-3">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-canvas text-accent">
+                <Icon name="phone" class="w-5 h-5" />
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase text-muted">Phone Dispatch</p>
+                <div class="flex flex-col gap-0.5 mt-0.5">
+                  <a href={COMPANY.contact.phoneHref} class="text-base font-bold text-navy hover:text-accent">
+                    {COMPANY.contact.phoneDisplay}
+                  </a>
+                  {COMPANY.contact.additionalPhones?.map((ph) => (
+                    <a href={ph.href} class="text-sm font-semibold text-navy/85 hover:text-accent">
+                      {ph.display}
+                    </a>
+                  ))}
+                </div>
+                <p class="text-xs text-muted mt-1">{COMPANY.contact.dispatchHours}</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-canvas text-accent">
+                <Icon name="mail" class="w-5 h-5" />
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase text-muted">Email</p>
+                <a href={`mailto:${COMPANY.contact.email}`} class="font-semibold text-navy hover:text-accent break-all">
+                  {COMPANY.contact.email}
+                </a>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-canvas text-accent">
+                <Icon name="map-pin" class="w-5 h-5" />
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase text-muted">Office & Hub Address</p>
+                <p class="text-ink leading-relaxed">
+                  {COMPANY.address.line1}<br />
+                  {COMPANY.address.line2}<br />
+                  {COMPANY.address.city}, {COMPANY.address.state}{COMPANY.address.pincode ? ` – ${COMPANY.address.pincode}` : ''}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-border">
+            <WhatsAppButton
+              label="Start WhatsApp Enquiry"
+              enquiry={{ sourcePage: 'Contact Page' }}
+              class="w-full rounded-xl"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <EnquiryForm
+          client:load
+          sourcePage="Contact Page"
+          title="Send a Transportation Enquiry"
+          subtitle="Share your pickup/delivery cities and cargo details for a direct response."
+        />
+      </div>
+    </div>
+  </section>
+</MainLayout>

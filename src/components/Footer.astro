@@ -1,0 +1,176 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { COMPANY } from '@/data/company';
+import { CATEGORIES } from '@/data/categories';
+import { SERVICES } from '@/data/services';
+import { withBase } from '@/utils/paths';
+import { buildWhatsAppUrl } from '@/utils/whatsapp';
+
+const footerCategories = CATEGORIES.filter((c) => c.showOnHome).slice(0, 7);
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-navy text-slate-300 border-t border-navy-light mt-auto pb-20 lg:pb-0">
+  <div class="container-page py-14 lg:py-16">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+      <!-- Company Information -->
+      <div class="lg:col-span-4 space-y-4">
+        <a href={withBase('/')} class="inline-flex items-center transition-opacity hover:opacity-95">
+          <Logo variant="dark" />
+        </a>
+
+        <p class="text-sm text-slate-300 leading-relaxed max-w-sm">
+          Structured commercial transportation solutions across India—from 750 kg mini trucks and
+          tempos to 14–32 ft containers, heavy-duty multi-axle trucks, and 40 ft trailers.
+        </p>
+
+        {COMPANY.isPlaceholderProfile && (
+          <p class="text-xs text-slate-400 bg-white/5 border border-white/10 rounded-lg px-3 py-2 leading-relaxed">
+            Note: {COMPANY.legalNote}
+          </p>
+        )}
+
+        <div class="flex items-center gap-3 pt-1">
+          {COMPANY.socials.linkedin && (
+            <a
+              href={COMPANY.socials.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-slate-200 hover:bg-accent hover:text-white transition-colors text-xs font-bold"
+            >
+              in
+            </a>
+          )}
+          {COMPANY.socials.instagram && (
+            <a
+              href={COMPANY.socials.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-slate-200 hover:bg-accent hover:text-white transition-colors text-xs font-bold"
+            >
+              IG
+            </a>
+          )}
+          {COMPANY.socials.facebook && (
+            <a
+              href={COMPANY.socials.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-slate-200 hover:bg-accent hover:text-white transition-colors text-xs font-bold"
+            >
+              FB
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="lg:col-span-2">
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-4">Quick Links</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href={withBase('/')} class="hover:text-white transition-colors">Home</a></li>
+          <li><a href={withBase('/vehicles')} class="hover:text-white transition-colors">Vehicle Catalog</a></li>
+          <li><a href={withBase('/locations')} class="hover:text-white transition-colors">Service Locations</a></li>
+          <li><a href={withBase('/about')} class="hover:text-white transition-colors">About Us</a></li>
+          <li><a href={withBase('/blog')} class="hover:text-white transition-colors">Transport Guides</a></li>
+          <li><a href={withBase('/request-quote')} class="text-accent hover:text-white font-medium transition-colors">Request a Quote</a></li>
+          <li><a href={withBase('/contact')} class="hover:text-white transition-colors">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <!-- Vehicle Categories -->
+      <div class="lg:col-span-3">
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-4">Vehicle Categories</h3>
+        <ul class="space-y-2.5 text-sm">
+          {footerCategories.map((cat) => (
+            <li>
+              <a href={withBase(`/vehicles/${cat.slug}`)} class="hover:text-white transition-colors">
+                {cat.name} <span class="text-slate-400 text-xs">({cat.capacityRange})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Services & Contact -->
+      <div class="lg:col-span-3 space-y-6">
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-4">Services</h3>
+          <ul class="space-y-2 text-sm">
+            {SERVICES.slice(0, 4).map((svc) => (
+              <li>
+                <a href={withBase(`/services/${svc.slug}`)} class="hover:text-white transition-colors">
+                  {svc.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="space-y-2.5 text-sm border-t border-white/10 pt-5">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-2">Contact & Dispatch</h3>
+          <p class="flex items-start gap-2 text-slate-300">
+            <Icon name="map-pin" class="w-4 h-4 text-accent shrink-0 mt-0.5" />
+            <span>
+              {COMPANY.address.line1}, {COMPANY.address.line2}, {COMPANY.address.city},{' '}
+              {COMPANY.address.state}{COMPANY.address.pincode ? ` – ${COMPANY.address.pincode}` : ''}
+            </span>
+          </p>
+          <p class="flex items-start gap-2">
+            <Icon name="phone" class="w-4 h-4 text-accent shrink-0 mt-0.5" />
+            <span class="flex flex-col gap-0.5">
+              <a href={COMPANY.contact.phoneHref} class="hover:text-white transition-colors">
+                {COMPANY.contact.phoneDisplay}
+              </a>
+              {COMPANY.contact.additionalPhones?.map((ph) => (
+                <a href={ph.href} class="text-xs text-slate-400 hover:text-white transition-colors">
+                  {ph.display}
+                </a>
+              ))}
+            </span>
+          </p>
+          <p class="flex items-center gap-2">
+            <Icon name="mail" class="w-4 h-4 text-accent shrink-0" />
+            <a href={`mailto:${COMPANY.contact.email}`} class="hover:text-white transition-colors break-all">
+              {COMPANY.contact.email}
+            </a>
+          </p>
+          <p class="pt-1">
+            <a
+              href={buildWhatsAppUrl({ sourcePage: 'Footer Enquiry' })}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-medium text-xs"
+            >
+              <Icon name="message-circle" class="w-4 h-4" />
+              Chat on WhatsApp Dispatch
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400"
+    >
+      <p>
+        © {year} {COMPANY.name}. All rights reserved. | GSTIN: {COMPANY.registration.gstin} | PAN: {COMPANY.registration.pan}
+      </p>
+      <div class="flex items-center gap-5">
+        <a href={withBase('/privacy-policy')} class="hover:text-white transition-colors">
+          Privacy Policy
+        </a>
+        <a href={withBase('/terms-and-conditions')} class="hover:text-white transition-colors">
+          Terms & Conditions
+        </a>
+        <a href={withBase('/sitemap-index.xml')} class="hover:text-white transition-colors">
+          Sitemap
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

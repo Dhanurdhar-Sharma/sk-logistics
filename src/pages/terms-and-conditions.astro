@@ -1,0 +1,51 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { COMPANY } from '@/data/company';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Terms & Conditions' },
+];
+---
+
+<MainLayout
+  seo={{
+    title: `Terms & Conditions | ${COMPANY.shortName}`,
+    description: `Standard commercial fleet enquiry, payload compliance, and quotation terms for ${COMPANY.name}.`,
+    canonicalPath: '/terms-and-conditions',
+  }}
+  schemas={[buildBreadcrumbSchema(Astro.site, breadcrumbs)]}
+>
+  <section class="bg-navy text-white py-10">
+    <div class="container-page space-y-3">
+      <Breadcrumbs items={breadcrumbs} dark />
+      <h1 class="text-3xl font-extrabold text-white">Terms & Conditions</h1>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="container-page max-w-3xl rounded-2xl bg-white border border-border p-6 sm:p-10 space-y-5 text-sm text-ink/90 leading-relaxed">
+      <h2 class="text-lg font-bold text-navy">1. Vehicle Specifications</h2>
+      <p>
+        Vehicle payload capacities, internal cargo lengths, widths, and heights displayed in the
+        catalog represent standard nominal Indian commercial body dimensions. Exact dimensions may
+        vary slightly by manufacturer variant and custom body build.
+      </p>
+      <h2 class="text-lg font-bold text-navy pt-2">2. Quotations & Availability</h2>
+      <p>
+        Quotations are issued based on route distance, vehicle category, cargo weight, loading/unloading
+        conditions, and prevailing lane availability. Submitting an enquiry does not constitute a
+        confirmed booking until verified by our dispatch desk.
+      </p>
+      <h2 class="text-lg font-bold text-navy pt-2">3. Cargo Compliance & Documentation</h2>
+      <p>
+        Customers are responsible for accurate weight declarations, lawful commercial goods, and
+        applicable GST invoices / E-Way Bills required under Indian road transport regulations.
+      </p>
+      <h2 class="text-lg font-bold text-navy pt-2">4. Jurisdiction</h2>
+      <p>All disputes are subject to Jaipur, Rajasthan jurisdiction only.</p>
+    </div>
+  </section>
+</MainLayout>

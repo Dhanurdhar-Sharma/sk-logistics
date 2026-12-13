@@ -1,0 +1,72 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import { EnquiryForm } from '@/components/EnquiryForm';
+import { COMPANY } from '@/data/company';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Request a Quote' },
+];
+
+const seo = {
+  title: `Request a Transportation Quote | ${COMPANY.shortName}`,
+  description:
+    'Request a freight quotation for mini trucks, pickups, tempos, 14–32 ft trucks, closed containers, or heavy trailers across India.',
+  canonicalPath: '/request-quote',
+};
+---
+
+<MainLayout seo={seo} schemas={[buildBreadcrumbSchema(Astro.site, breadcrumbs)]}>
+  <section class="bg-navy text-white py-10 lg:py-14">
+    <div class="container-page space-y-4">
+      <Breadcrumbs items={breadcrumbs} dark />
+      <div class="max-w-3xl space-y-2">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white">Request a Quote</h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Provide your route, vehicle preference, and cargo weight to receive a tailored quotation
+          from our dispatch desk.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-10 lg:py-14">
+    <div class="container-page grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8">
+        <EnquiryForm
+          client:load
+          sourcePage="Request Quote Page"
+          title="Trip & Vehicle Quotation Form"
+          subtitle="Fields marked * are required so we can estimate the right vehicle class and route rate."
+        />
+      </div>
+
+      <aside class="lg:col-span-4 space-y-5">
+        <div class="rounded-2xl bg-white border border-border p-6 space-y-4">
+          <h2 class="text-lg font-bold text-navy">What Helps Us Quote Faster</h2>
+          <ul class="space-y-3 text-sm text-ink">
+            <li class="flex items-start gap-2.5">
+              <Icon name="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span>Exact pickup & delivery PIN codes or industrial area names</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <Icon name="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span>Total weight plus largest item length/height if bulky</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <Icon name="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span>Open body vs. closed container weather protection need</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <Icon name="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span>Preferred loading date and any dock or no-entry timings</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</MainLayout>

@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+import { buildWhatsAppUrl, type WhatsAppEnquiryParams } from '@/utils/whatsapp';
+
+interface Props {
+  label?: string;
+  enquiry?: WhatsAppEnquiryParams;
+  variant?: 'solid' | 'outline' | 'compact';
+  class?: string;
+}
+
+const {
+  label = 'WhatsApp Us',
+  enquiry = {},
+  variant = 'solid',
+  class: className = '',
+} = Astro.props;
+
+const href = buildWhatsAppUrl(enquiry);
+
+const baseStyles =
+  'inline-flex items-center justify-center gap-2 font-semibold rounded-lg transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer';
+
+const variantStyles = {
+  solid:
+    'bg-[#15803D] hover:bg-[#166534] text-white px-5 py-3 text-sm shadow-sm',
+  outline:
+    'border border-[#15803D]/30 bg-[#15803D]/8 hover:bg-[#15803D] text-[#15803D] hover:text-white px-4 py-2.5 text-sm',
+  compact:
+    'border border-emerald-600/25 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white px-3.5 py-2 text-xs',
+};
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`${label} on WhatsApp`}
+  class={`${baseStyles} ${variantStyles[variant]} ${className}`}
+>
+  <Icon name="message-circle" class="w-4 h-4 shrink-0" />
+  <span>{label}</span>
+</a>

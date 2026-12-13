@@ -1,0 +1,68 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { VehicleFilters } from '@/components/VehicleFilters';
+import { COMPANY } from '@/data/company';
+import { VEHICLES } from '@/data/vehicles';
+import { CATEGORIES } from '@/data/categories';
+import { buildOptimizedMediaLookup } from '@/utils/media';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import { withBase } from '@/utils/paths';
+
+const mediaLookup = await buildOptimizedMediaLookup(720);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Vehicle Catalog' },
+];
+
+const seo = {
+  title: `Commercial Vehicle Catalog & Truck Specifications | ${COMPANY.shortName}`,
+  description:
+    'Browse mini trucks, pickups, tempos, 14–32 ft trucks, closed containers, heavy-duty trucks, and 40 ft trailers. Filter by payload, length, body type, and city.',
+  canonicalPath: '/vehicles',
+};
+---
+
+<MainLayout seo={seo} schemas={[buildBreadcrumbSchema(Astro.site, breadcrumbs)]}>
+  <section class="bg-navy text-white py-10 lg:py-14">
+    <div class="container-page space-y-4">
+      <Breadcrumbs items={breadcrumbs} dark />
+      <div class="max-w-3xl space-y-2">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white">
+          Commercial Vehicle Catalog
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Explore our complete fleet by payload capacity, internal loading length, body type, and
+          hub availability. Select up to three vehicles to compare specifications side-by-side.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-8 lg:py-12">
+    <div class="container-page">
+      <VehicleFilters client:load vehicles={VEHICLES} mediaLookup={mediaLookup} />
+    </div>
+  </section>
+
+  <!-- Static SEO Directory Links for Zero-JS Crawlers -->
+  <section class="bg-white border-t border-border py-12" aria-labelledby="catalog-directory-heading">
+    <div class="container-page space-y-6">
+      <h2 id="catalog-directory-heading" class="text-lg font-bold text-navy">
+        Browse Fleet Categories Directly
+      </h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {CATEGORIES.map((cat) => (
+          <a
+            href={withBase(`/vehicles/${cat.slug}`)}
+            class="rounded-xl border border-border bg-canvas hover:border-navy/30 p-3.5 transition-colors"
+          >
+            <span class="block text-sm font-bold text-navy">{cat.name}</span>
+            <span class="block text-xs text-muted mt-0.5">{cat.capacityRange}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</MainLayout>

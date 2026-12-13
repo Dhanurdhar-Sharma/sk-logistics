@@ -1,0 +1,115 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import VehicleCard from '@/components/VehicleCard.astro';
+import { COMPANY } from '@/data/company';
+import { BLOG_POSTS, type BlogPost } from '@/data/blog';
+import { VEHICLES } from '@/data/vehicles';
+import { buildArticleSchema, buildBreadcrumbSchema } from '@/utils/seo';
+import { withBase } from '@/utils/paths';
+
+export function getStaticPaths() {
+  return BLOG_POSTS.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: '/blog' },
+  { label: post.title },
+];
+
+const relatedVehicles = VEHICLES.filter((v) => post.relatedVehicleSlugs.includes(v.slug));
+---
+
+<MainLayout
+  seo={{
+    title: `${post.seoTitle} | ${COMPANY.shortName}`,
+    description: post.seoDescription,
+    canonicalPath: `/blog/${post.slug}`,
+    ogType: 'article',
+    publishedTime: post.publishedDate,
+  }}
+  schemas={[
+    buildBreadcrumbSchema(Astro.site, breadcrumbs),
+    buildArticleSchema(Astro.site, {
+      title: post.title,
+      description: post.seoDescription,
+      slug: post.slug,
+      publishedDate: post.publishedDate,
+      author: post.author,
+    }),
+  ]}
+>
+  <article>
+    <header class="bg-navy text-white py-12 lg:py-16">
+      <div class="container-page max-w-4xl space-y-5">
+        <Breadcrumbs items={breadcrumbs} dark />
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+          <span class="rounded-full bg-accent/20 text-accent px-3 py-1 font-semibold">
+            {post.category}
+          </span>
+          <time datetime={post.publishedDate}>{post.publishedDate}</time>
+          <span>• {post.readTime}</span>
+          <span>• By {post.author}</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+          {post.title}
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">{post.excerpt}</p>
+      </div>
+    </header>
+
+    <div class="container-page max-w-4xl py-10 lg:py-14 space-y-8">
+      <div class="rounded-2xl bg-white border border-border p-6 sm:p-10 space-y-8">
+        {post.sections.map((section) => (
+          <section class="space-y-3">
+            <h2 class="text-xl sm:text-2xl font-bold text-navy">{section.heading}</h2>
+            {section.paragraphs.map((p) => (
+              <p class="text-sm sm:text-base text-ink/90 leading-relaxed">{p}</p>
+            ))}
+            {section.bullets && (
+              <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base text-ink/90 pt-1">
+                {section.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        <div class="rounded-xl bg-canvas border border-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-bold text-navy">Ready to match your cargo to a truck?</p>
+            <p class="text-xs text-muted">Use our interactive catalog or request a direct quotation.</p>
+          </div>
+          <a
+            href={withBase('/request-quote')}
+            class="inline-flex items-center justify-center rounded-xl bg-accent hover:bg-accent-hover px-5 py-2.5 text-sm font-semibold text-white transition-colors shrink-0"
+          >
+            Request a Quote
+          </a>
+        </div>
+      </div>
+
+      {relatedVehicles.length > 0 && (
+        <section class="space-y-5">
+          <h2 class="text-xl font-bold text-navy">Vehicles Mentioned in This Guide</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {relatedVehicles.map((v) => (
+              <VehicleCard vehicle={v} sourcePage={`Blog: ${post.slug}`} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </article>
+</MainLayout>

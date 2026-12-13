@@ -1,0 +1,92 @@
+---
+import '@/styles/global.css';
+import Navbar from '@/components/Navbar.astro';
+import Footer from '@/components/Footer.astro';
+import MobileActionBar from '@/components/MobileActionBar.astro';
+import { COMPANY } from '@/data/company';
+import { withBase } from '@/utils/paths';
+import {
+  buildOrganizationSchema,
+  buildLocalBusinessSchema,
+  resolveAbsoluteUrl,
+  type SeoConfig,
+} from '@/utils/seo';
+
+interface Props {
+  seo: SeoConfig;
+  schemas?: Record<string, unknown>[];
+}
+
+const { seo, schemas = [] } = Astro.props;
+const canonicalUrl = resolveAbsoluteUrl(Astro.site, seo.canonicalPath);
+const ogImageUrl = seo.ogImage
+  ? seo.ogImage.startsWith('http')
+    ? seo.ogImage
+    : resolveAbsoluteUrl(Astro.site, seo.ogImage)
+  : undefined;
+
+const allSchemas = [
+  buildOrganizationSchema(Astro.site),
+  buildLocalBusinessSchema(Astro.site),
+  ...schemas,
+];
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {seo.noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:site_name" content={COMPANY.name} />
+    <meta property="og:type" content={seo.ogType || 'website'} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {seo.publishedTime && <meta property="article:published_time" content={seo.publishedTime} />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+
+    <!-- Optimized Font Loading (Inter & Manrope) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body class="bg-canvas text-ink antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      Skip to main content
+    </a>
+
+    <Navbar />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+    <MobileActionBar />
+  </body>
+</html>

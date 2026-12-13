@@ -1,0 +1,114 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import { EnquiryForm } from '@/components/EnquiryForm';
+import { COMPANY } from '@/data/company';
+import { LOCATIONS, type ServiceLocation } from '@/data/locations';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+import { withBase } from '@/utils/paths';
+
+export function getStaticPaths() {
+  return LOCATIONS.map((location) => ({
+    params: { slug: location.slug },
+    props: { location },
+  }));
+}
+
+interface Props {
+  location: ServiceLocation;
+}
+
+const { location } = Astro.props;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Locations', href: '/locations' },
+  { label: location.city },
+];
+---
+
+<MainLayout
+  seo={{
+    title: `${location.seoTitle} | ${COMPANY.shortName}`,
+    description: location.seoDescription,
+    canonicalPath: `/locations/${location.slug}`,
+  }}
+  schemas={[buildBreadcrumbSchema(Astro.site, breadcrumbs)]}
+>
+  <section class="bg-navy text-white py-12 lg:py-16">
+    <div class="container-page space-y-5">
+      <Breadcrumbs items={breadcrumbs} dark />
+      <div class="max-w-3xl space-y-3">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-accent/20 text-accent px-3 py-1 text-xs font-semibold">
+          {location.state} • {location.hubType}
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white">
+          Commercial Truck & Tempo Transport in {location.city}
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">{location.summary}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="container-page grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="rounded-2xl bg-white border border-border p-6 space-y-4">
+          <h2 class="text-xl font-bold text-navy">Industrial Zones & Pickup Areas Covered</h2>
+          <div class="flex flex-wrap gap-2">
+            {location.industrialZones.map((zone) => (
+              <span class="inline-flex items-center gap-1.5 rounded-lg bg-canvas border border-border px-3 py-1.5 text-xs font-semibold text-navy">
+                <Icon name="map-pin" class="w-3.5 h-3.5 text-accent" />
+                {zone}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-border p-6 space-y-4">
+          <h2 class="text-xl font-bold text-navy">Available Fleet Categories at This Hub</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {location.availableCategories.map((cat) => (
+              <div class="flex items-center gap-2 rounded-xl bg-canvas border border-border/70 px-4 py-3 text-sm font-semibold text-navy">
+                <Icon name="truck" class="w-4 h-4 text-accent shrink-0" />
+                <span>{cat}</span>
+              </div>
+            ))}
+          </div>
+          <div class="pt-2">
+            <a
+              href={withBase(`/vehicles?pickup=${encodeURIComponent(location.city.split(' ')[0])}`)}
+              class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover"
+            >
+              Browse Vehicles Available Here <Icon name="arrow-right" class="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-border p-6 space-y-4">
+          <h2 class="text-xl font-bold text-navy">Key Trunk Corridors</h2>
+          <ul class="space-y-2">
+            {location.keyCorridors.map((corridor) => (
+              <li class="flex items-center gap-2 text-sm text-ink">
+                <Icon name="route" class="w-4 h-4 text-accent shrink-0" />
+                <span>{corridor}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 lg:sticky lg:top-24">
+        <EnquiryForm
+          client:load
+          compact
+          defaultPickup={location.city}
+          sourcePage={`Location Hub: ${location.city}`}
+          title={`Book Vehicle from ${location.city}`}
+          subtitle="Pickup location is pre-filled. Share destination and cargo weight."
+        />
+      </div>
+    </div>
+  </section>
+</MainLayout>

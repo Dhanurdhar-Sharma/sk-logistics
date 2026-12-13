@@ -1,0 +1,56 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { COMPANY } from '@/data/company';
+import { buildBreadcrumbSchema } from '@/utils/seo';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Privacy Policy' },
+];
+---
+
+<MainLayout
+  seo={{
+    title: `Privacy Policy | ${COMPANY.shortName}`,
+    description: `Privacy policy explaining how ${COMPANY.name} handles transportation enquiry and contact details.`,
+    canonicalPath: '/privacy-policy',
+  }}
+  schemas={[buildBreadcrumbSchema(Astro.site, breadcrumbs)]}
+>
+  <section class="bg-navy text-white py-10">
+    <div class="container-page space-y-3">
+      <Breadcrumbs items={breadcrumbs} dark />
+      <h1 class="text-3xl font-extrabold text-white">Privacy Policy</h1>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="container-page max-w-3xl rounded-2xl bg-white border border-border p-6 sm:p-10 space-y-5 text-sm text-ink/90 leading-relaxed">
+      <p>
+        This Privacy Policy explains how <strong>{COMPANY.name}</strong> collects and uses
+        information submitted through quote request forms, phone enquiries, and WhatsApp
+        communications.
+      </p>
+      <h2 class="text-lg font-bold text-navy pt-2">1. Information Collected</h2>
+      <p>
+        When you submit a transport enquiry, we collect only the details you provide—such as your
+        contact name, mobile number, optional email address, pickup/delivery locations, cargo type,
+        and approximate cargo weight.
+      </p>
+      <h2 class="text-lg font-bold text-navy pt-2">2. How Information Is Used</h2>
+      <p>
+        Submitted details are used solely to check vehicle availability, prepare transportation
+        quotations, and coordinate cargo dispatch. We do not sell or rent customer contact details
+        to third-party marketers.
+      </p>
+      <h2 class="text-lg font-bold text-navy pt-2">3. Contact for Data Queries</h2>
+      <p>
+        For updates or removal of enquiry records, contact us at{' '}
+        <a href={`mailto:${COMPANY.contact.email}`} class="text-accent underline">
+          {COMPANY.contact.email}
+        </a>.
+      </p>
+    </div>
+  </section>
+</MainLayout>

@@ -1,0 +1,405 @@
+---
+import { Image } from 'astro:assets';
+import MainLayout from '@/layouts/MainLayout.astro';
+import VehicleLayout from '@/layouts/VehicleLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import VehicleCard from '@/components/VehicleCard.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import Icon from '@/components/Icon.astro';
+import { EnquiryForm } from '@/components/EnquiryForm';
+import { COMPANY } from '@/data/company';
+import { CATEGORIES, type VehicleCategory } from '@/data/categories';
+import { VEHICLES, getVehiclesByCategory, type Vehicle } from '@/data/vehicles';
+import { MEDIA_MAP } from '@/utils/media';
+import { buildBreadcrumbSchema, resolveAbsoluteUrl } from '@/utils/seo';
+import { buildWhatsAppUrl } from '@/utils/whatsapp';
+import { withBase } from '@/utils/paths';
+
+type StaticPathProps =
+  | { kind: 'category'; category: VehicleCategory }
+  | { kind: 'vehicle'; vehicle: Vehicle };
+
+export function getStaticPaths() {
+  const categoryPaths = CATEGORIES.map((category) => ({
+    params: { slug: category.slug },
+    props: { kind: 'category', category } as StaticPathProps,
+  }));
+
+  const vehiclePaths = VEHICLES.map((vehicle) => ({
+    params: { slug: vehicle.slug },
+    props: { kind: 'vehicle', vehicle } as StaticPathProps,
+  }));
+
+  return [...categoryPaths, ...vehiclePaths];
+}
+
+const props = Astro.props as StaticPathProps;
+const isCategory = props.kind === 'category';
+
+// Prepare Category data
+const category = isCategory ? props.category : null;
+const categoryVehicles = category
+  ? getVehiclesByCategory(category.slug, category.filterGroup)
+  : [];
+
+// Prepare Vehicle data
+const vehicle = !isCategory ? props.vehicle : null;
+const relatedVehicles = vehicle
+  ? VEHICLES.filter(
+      (v) =>
+        v.id !== vehicle.id &&
+        (v.categorySlug === vehicle.categorySlug ||
+          v.additionalCategories?.includes(vehicle.categorySlug))
+    ).slice(0, 3)
+  : [];
+
+const fallbackRelated =
+  vehicle && relatedVehicles.length < 2
+    ? VEHICLES.filter((v) => v.id !== vehicle.id && !relatedVehicles.some((r) => r.id === v.id)).slice(
+        0,
+        3 - relatedVehicles.length
+      )
+    : [];
+
+const finalRelated = [...relatedVehicles, ...fallbackRelated];
+
+const categoryBreadcrumbs = category
+  ? [
+      { label: 'Home', href: '/' },
+      { label: 'Vehicles', href: '/vehicles' },
+      { label: category.name },
+    ]
+  : [];
+
+const vehicleBreadcrumbs = vehicle
+  ? [
+      { label: 'Home', href: '/' },
+      { label: 'Vehicles', href: '/vehicles' },
+      { label: vehicle.categoryLabel, href: `/vehicles/${vehicle.categorySlug}` },
+      { label: vehicle.name },
+    ]
+  : [];
+
+const vehicleProductSchema = vehicle
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: vehicle.name,
+      description: vehicle.description,
+      brand: {
+        '@type': 'Brand',
+        name: vehicle.brand,
+      },
+      category: vehicle.categoryLabel,
+      url: resolveAbsoluteUrl(Astro.site, `/vehicles/${vehicle.slug}`),
+    }
+  : null;
+---
+
+{isCategory && category ? (
+  <MainLayout
+    seo={{
+      title: `${category.seoTitle} | ${COMPANY.shortName}`,
+      description: category.seoDescription,
+      canonicalPath: `/vehicles/${category.slug}`,
+    }}
+    schemas={[buildBreadcrumbSchema(Astro.site, categoryBreadcrumbs)]}
+  >
+    <section class="bg-navy text-white py-12 lg:py-16">
+      <div class="container-page space-y-6">
+        <Breadcrumbs items={categoryBreadcrumbs} dark />
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-flex items-center rounded-full bg-accent/20 text-accent px-3 py-1 text-xs font-semibold">
+              {category.capacityRange} • {category.typicalLengthRange}
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white">{category.name}</h1>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              {category.description}
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              {category.idealFor.map((tag) => (
+                <span class="rounded-lg bg-white/10 border border-white/15 px-3 py-1 text-xs font-medium text-slate-200">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a
+                href={withBase(`/request-quote?category=${encodeURIComponent(category.name)}`)}
+                class="inline-flex items-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-5 py-3 text-sm font-semibold text-white transition-colors"
+              >
+                Request {category.shortName} Quote
+                <Icon name="arrow-right" class="w-4 h-4" />
+              </a>
+              <WhatsAppButton
+                label="WhatsApp Enquiry"
+                variant="solid"
+                enquiry={{ category: category.name, sourcePage: `Category: ${category.name}` }}
+                class="rounded-xl"
+              />
+            </div>
+          </div>
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl overflow-hidden border border-white/15 shadow-2xl aspect-[4/3]">
+              <Image
+                src={MEDIA_MAP[category.imageKey]}
+                alt={category.imageAlt}
+                width={800}
+                height={600}
+                format="webp"
+                quality={84}
+                loading="eager"
+                class="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-12 lg:py-16">
+      <div class="container-page space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-navy">
+              Available {category.name} ({categoryVehicles.length})
+            </h2>
+            <p class="text-sm text-muted">
+              Inspect exact payload capacities, body types, and loading dimensions below.
+            </p>
+          </div>
+          <a
+            href={withBase('/vehicles')}
+            class="text-sm font-semibold text-accent hover:text-accent-hover inline-flex items-center gap-1"
+          >
+            Compare in Full Catalog <Icon name="arrow-right" class="w-4 h-4" />
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {categoryVehicles.map((item) => (
+            <VehicleCard vehicle={item} sourcePage={`Category Page: ${category.name}`} />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-12 bg-white border-t border-border">
+      <div class="container-page max-w-4xl">
+        <EnquiryForm
+          client:visible
+          sourcePage={`Category: ${category.name}`}
+          title={`Get a Quote for ${category.name}`}
+          subtitle="Tell us your pickup location, destination, and approximate cargo weight."
+        />
+      </div>
+    </section>
+  </MainLayout>
+) : vehicle ? (
+  <VehicleLayout
+    seo={{
+      title: `${vehicle.name} Specs, Payload & Dimensions | ${COMPANY.shortName}`,
+      description: `${vehicle.name} (${vehicle.categoryLabel}) — Payload: ${vehicle.payloadCapacity.display}, Length: ${vehicle.loadingLength.display}, Body: ${vehicle.bodyType}. Request a transport quote across India.`,
+      canonicalPath: `/vehicles/${vehicle.slug}`,
+      ogType: 'product',
+    }}
+    breadcrumbs={vehicleBreadcrumbs}
+    schemas={vehicleProductSchema ? [vehicleProductSchema] : []}
+  >
+    <!-- Vehicle Header & Image Gallery -->
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-navy text-white px-3 py-1 text-xs font-semibold">
+          {vehicle.categoryLabel}
+        </span>
+        <span class="rounded-full bg-accent/15 text-accent px-3 py-1 text-xs font-semibold">
+          {vehicle.bodyType}
+        </span>
+        <span class="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 text-xs font-semibold">
+          {vehicle.availability}
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-navy">
+        {vehicle.name}
+      </h1>
+      <p class="text-sm text-muted">
+        Manufacturer / Platform Reference: <strong class="text-ink">{vehicle.brand}</strong> •
+        Coverage: <strong class="text-ink">{vehicle.destinationCoverage}</strong>
+      </p>
+
+      <!-- Image Gallery -->
+      <div class="space-y-3">
+        <div class="rounded-2xl overflow-hidden border border-border bg-white aspect-[16/10] shadow-xs">
+          <Image
+            src={MEDIA_MAP[vehicle.images[0]?.key || 'medium-truck']}
+            alt={vehicle.images[0]?.alt || vehicle.name}
+            width={1000}
+            height={625}
+            format="webp"
+            quality={85}
+            loading="eager"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        {vehicle.images.length > 1 && (
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {vehicle.images.map((img) => (
+              <div class="rounded-xl overflow-hidden border border-border bg-white aspect-[4/3]">
+                <Image
+                  src={MEDIA_MAP[img.key]}
+                  alt={img.alt}
+                  width={480}
+                  height={360}
+                  format="webp"
+                  quality={80}
+                  loading="lazy"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- Description & Highlights -->
+    <section class="rounded-2xl bg-white border border-border p-6 space-y-4">
+      <h2 class="text-xl font-bold text-navy">Vehicle Overview</h2>
+      <p class="text-sm sm:text-base text-ink/90 leading-relaxed">{vehicle.description}</p>
+      <ul class="space-y-2 pt-2">
+        {vehicle.highlights.map((pt) => (
+          <li class="flex items-start gap-2.5 text-sm text-ink">
+            <Icon name="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+            <span>{pt}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Detailed Specifications Table -->
+    <section class="rounded-2xl bg-white border border-border p-6 space-y-4">
+      <h2 class="text-xl font-bold text-navy">Technical Specifications & Dimensions</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="rounded-xl bg-canvas border border-border/70 p-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Payload Capacity</span>
+          <p class="mt-1 text-base font-bold text-navy">{vehicle.payloadCapacity.display}</p>
+        </div>
+        <div class="rounded-xl bg-canvas border border-border/70 p-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Vehicle / Loading Length</span>
+          <p class="mt-1 text-base font-bold text-navy">{vehicle.loadingLength.display}</p>
+        </div>
+        <div class="rounded-xl bg-canvas border border-border/70 p-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Internal Loading Width</span>
+          <p class="mt-1 text-sm font-semibold text-navy">{vehicle.loadingWidth.display}</p>
+        </div>
+        <div class="rounded-xl bg-canvas border border-border/70 p-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Internal Loading Height</span>
+          <p class="mt-1 text-sm font-semibold text-navy">{vehicle.loadingHeight.display}</p>
+        </div>
+        <div class="rounded-xl bg-canvas border border-border/70 p-4 sm:col-span-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Body Configurations</span>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {vehicle.bodyConfigurations.map((cfg) => (
+              <span class="rounded-lg bg-white border border-border px-3 py-1 text-xs font-semibold text-navy">
+                {cfg}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {vehicle.specNote && (
+        <p class="text-xs text-muted bg-canvas rounded-lg p-3 border border-border/60">
+          <strong>Specification Note:</strong> {vehicle.specNote}
+        </p>
+      )}
+    </section>
+
+    <!-- Suitable Cargo & Operating Locations -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="rounded-2xl bg-white border border-border p-6 space-y-3">
+        <h2 class="text-lg font-bold text-navy">Suitable Cargo Types</h2>
+        <ul class="space-y-2">
+          {vehicle.suitableCargo.map((cargo) => (
+            <li class="flex items-center gap-2 text-sm text-ink">
+              <Icon name="package" class="w-4 h-4 text-accent shrink-0" />
+              <span>{cargo}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-2xl bg-white border border-border p-6 space-y-3">
+        <h2 class="text-lg font-bold text-navy">Primary Operating Locations</h2>
+        <div class="flex flex-wrap gap-2">
+          {vehicle.locations.map((loc) => (
+            <span class="inline-flex items-center gap-1 rounded-lg bg-canvas border border-border px-3 py-1.5 text-xs font-semibold text-navy">
+              <Icon name="map-pin" class="w-3.5 h-3.5 text-accent" />
+              {loc}
+            </span>
+          ))}
+        </div>
+        <p class="text-xs text-muted pt-1">
+          Destination coverage: {vehicle.destinationCoverage}. Contact dispatch for inter-city lane
+          availability outside listed hubs.
+        </p>
+      </div>
+    </section>
+
+    <!-- Sticky Desktop Sidebar Enquiry Panel -->
+    <div slot="sidebar" class="space-y-5">
+      <div class="rounded-2xl bg-navy text-white p-5 space-y-3">
+        <h2 class="text-base font-bold text-white">Quick Dispatch Actions</h2>
+        <p class="text-xs text-slate-300">
+          Need {vehicle.name} placed urgently? Reach our dispatch desk directly.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <a
+            href={buildWhatsAppUrl({
+              vehicleName: vehicle.name,
+              category: vehicle.categoryLabel,
+              sourcePage: `Vehicle Page: ${vehicle.name}`,
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#15803D] hover:bg-[#166534] px-3 py-2.5 text-xs font-semibold text-white transition-colors"
+          >
+            <Icon name="message-circle" class="w-4 h-4" /> WhatsApp
+          </a>
+          <a
+            href={COMPANY.contact.phoneHref}
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2.5 text-xs font-semibold text-white transition-colors"
+          >
+            <Icon name="phone" class="w-4 h-4 text-accent" /> Call Now
+          </a>
+        </div>
+      </div>
+
+      <EnquiryForm
+        client:load
+        compact
+        defaultVehicle={vehicle.name}
+        sourcePage={`Vehicle Detail: ${vehicle.name}`}
+        title={`Enquire for ${vehicle.name}`}
+        subtitle="Pre-selected with this vehicle. Enter your pickup and delivery locations."
+      />
+    </div>
+
+    <!-- Related Vehicles -->
+    <section slot="below" class="space-y-6">
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="text-2xl font-bold text-navy">Related Commercial Vehicles</h2>
+        <a href={withBase('/vehicles')} class="text-sm font-semibold text-accent hover:text-accent-hover inline-flex items-center gap-1">
+          View Full Fleet <Icon name="arrow-right" class="w-4 h-4" />
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {finalRelated.map((rel) => (
+          <VehicleCard vehicle={rel} sourcePage={`Related to ${vehicle.name}`} />
+        ))}
+      </div>
+    </section>
+  </VehicleLayout>
+) : null}

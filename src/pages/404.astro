@@ -1,0 +1,47 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { COMPANY } from '@/data/company';
+import { withBase } from '@/utils/paths';
+---
+
+<MainLayout
+  seo={{
+    title: `Page Not Found (404) | ${COMPANY.shortName}`,
+    description: 'The requested page could not be found. Browse our commercial vehicle catalog or request a quote.',
+    canonicalPath: '/404',
+    noindex: true,
+  }}
+>
+  <section class="py-20 lg:py-28">
+    <div class="container-page max-w-2xl text-center space-y-6">
+      <span class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-navy text-accent mx-auto">
+        <Icon name="truck" class="w-8 h-8" />
+      </span>
+      <div class="space-y-2">
+        <p class="text-sm font-bold uppercase tracking-widest text-accent">404 — Route Not Found</p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-navy">
+          This Page Could Not Be Located
+        </h1>
+        <p class="text-sm sm:text-base text-muted">
+          The link may have moved or been mistyped. Explore our vehicle catalog or request a
+          quotation directly.
+        </p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <a
+          href={withBase('/')}
+          class="inline-flex items-center gap-2 rounded-xl bg-navy hover:bg-navy-light px-5 py-3 text-sm font-semibold text-white transition-colors"
+        >
+          Back to Homepage
+        </a>
+        <a
+          href={withBase('/vehicles')}
+          class="inline-flex items-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-5 py-3 text-sm font-semibold text-white transition-colors"
+        >
+          Explore Vehicle Catalog
+        </a>
+      </div>
+    </div>
+  </section>
+</MainLayout>
